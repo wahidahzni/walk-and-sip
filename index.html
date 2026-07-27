@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walk & Sip - Step, Earn, Indulge</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B8B;
+            --secondary: #FF8E53;
+            --accent: #4E65FF;
+            --dark: #2D3748;
+            --light: #F7FAFC;
+            --success: #48BB78;
+            --card-bg: #FFFFFF;
+        }
+
+        [data-theme="dark"] {
+            --primary: #FF758C;
+            --secondary: #FF7EB3;
+            --accent: #6EE7B7;
+            --dark: #F7FAFC;
+            --light: #1A202C;
+            --card-bg: #2D3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--light);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                border-radius: 40px;
+                border: 12px solid #2D3748;
+                height: 850px;
+            }
+        }
+
+        /* Header */
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .user-details h3 {
+            font-size: 1rem;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--dark);
+            padding: 8px;
+            border-radius: 50%;
+            background: var(--light);
+        }
+
+        /* Main Content Scroll Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 90px;
+        }
+
+        .content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Home View Widgets */
+        .points-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 107, 139, 0.3);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .points-card::after {
+            content: '\f786';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 8rem;
+            opacity: 0.15;
+        }
+
+        .points-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        .points-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 5px 0 15px 0;
+        }
+
+        .points-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .stat-header i {
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* Simulation Controls */
+        .sim-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .sim-card h4 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 139, 0.3);
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Rewards View */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rewards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .reward-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            gap: 15px;
+        }
+
+        .reward-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .reward-info {
+            flex: 1;
+        }
+
+        .reward-info h4 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .reward-info p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .reward-cost {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .redeem-btn {
+            background: var(--light);
+            color: var(--dark);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .redeem-btn.affordable {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Leaderboard View */
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .leaderboard-item {
+            background: var(--card-bg);
+            padding: 12px 18px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .leaderboard-item.top-3 {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .user-rank-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .rank {
+            font-weight: 800;
+            font-size: 1.1rem;
+            width: 25px;
+            color: var(--dark);
+            opacity: 0.6;
+        }
+
+        .leaderboard-item:nth-child(1) .rank { color: #D4AF37; opacity: 1; }
+        .leaderboard-item:nth-child(2) .rank { color: #C0C0C0; opacity: 1; }
+        .leaderboard-item:nth-child(3) .rank { color: #CD7F32; opacity: 1; }
+
+        .rank-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .rank-steps {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Challenges View */
+        .challenge-banner {
+            background: linear-gradient(135deg, var(--accent), #6DD5ED);
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(78, 101, 255, 0.3);
+        }
+
+        .challenge-banner h3 {
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .challenge-banner p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar-container {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            width: 65%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.02);
+            z-index: 10;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: var(--dark);
+            opacity: 0.5;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: opacity 0.2s, color 0.2s;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        /* Modal Overlay */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            color: var(--success);
+            margin-bottom: 15px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="user-info">
+                <div class="avatar">JS</div>
+                <div class="user-details">
+                    <h3>Jasmine Smith</h3>
+                    <p>Level 4 Walker</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="themeToggle" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="content">
+            
+            <!-- HOME VIEW -->
+            <div id="home-view" class="view active">
+                <div class="points-card">
+                    <div class="points-title">Available Balance</div>
+                    <div class="points-value" id="userPoints">1,250</div>
+                    <div class="points-footer">
+                        <span><i class="fa-solid fa-arrow-trend-up"></i> +120 earned today</span>
+                        <span>Worth ~$12.50</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Steps Today</span>
+                            <i class="fa-solid fa-shoe-prints"></i>
+                        </div>
+                        <div class="stat-value" id="stepCount">6,420</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Streak</span>
+                            <i class="fa-solid fa-fire" style="color: var(--secondary);"></i>
+                        </div>
+                        <div class="stat-value">5 Days</div>
+                    </div>
+                </div>
+
+                <div class="sim-card">
+                    <h4>Step Simulator</h4>
+                    <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 12px;">Simulate walking to earn points instantly!</p>
+                    <button class="btn" id="walkBtn"><i class="fa-solid fa-person-walking"></i> Walk 1,000 Steps</button>
+                </div>
+
+                <!-- Activity Chart Card -->
+                <div class="stat-card" style="padding: 15px;">
+                    <div class="stat-header" style="margin-bottom: 10px;">
+                        <span>Weekly Activity</span>
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <canvas id="weeklyChart" height="110"></canvas>
+                </div>
+            </div>
+
+            <!-- REWARDS VIEW -->
+            <div id="rewards-view" class="view">
+                <div class="section-title">
+                    <span>Partnered Rewards</span>
+                    <span style="font-size: 0.85rem; font-weight: normal; opacity: 0.7;">Tap to redeem</span>
+                </div>
+                
+                <div class="rewards-grid" id="rewardsList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- LEADERBOARD VIEW -->
+            <div id="leaderboard-view" class="view">
+                <div class="section-title" style="margin-bottom: 5px;">
+                    <span>Global Rankings</span>
+                </div>
+                <p style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 15px;">Top walkers for this week's crown.</p>
+                
+                <div class="leaderboard-list" id="leaderboardList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- CHALLENGES VIEW -->
+            <div id="challenges-view" class="view">
+                <div class="challenge-banner">
+                    <h3>March Mayhem Walk</h3>
+                    <p>Walk 150,000 steps this month to unlock a free specialty drink voucher and exclusive badge!</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="monthlyProgress" style="width: 72%;"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>108,400 steps</span>
+                        <span>150,000 steps</span>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <span>Active Badges</span>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" style="align-items: center; text-align: center;">
+                        <i class="fa-solid fa-mug-hot" style="font-size: 2rem; color: var(--secondary);"></i>
+                        <h4 style="font-size: 0.9rem;">Coffee Lover</h4>
+                        <p style="font-size: 0.75rem; opacity: 0.6;">Redeemed 5 coffees</p>
+                    </div>
+                    <div class="stat-card" style="align-items: center; text-align: center;">
+                        <i class="fa-solid fa-bolt" style="font-size: 2rem; color: var(--accent);"></i>
+                        <h4 style="font-size: 0.9rem;">7-Day Streak</h4>
+                        <p style="font-size: 0.75rem; opacity: 0.6;">Completed last week</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav>
+            <button class="nav-item active" data-target="home-view">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" data-target="rewards-view">
+                <i class="fa-solid fa-mug-saucer"></i>
+                <span>Rewards</span>
+            </button>
+            <button class="nav-item" data-target="leaderboard-view">
+                <i class="fa-solid fa-trophy"></i>
+                <span>Ranks</span>
+            </button>
+            <button class="nav-item" data-target="challenges-view">
+                <i class="fa-solid fa-flag-checkered"></i>
+                <span>Challenges</span>
+            </button>
+        </nav>
+
+        <!-- Redeem Success Modal -->
+        <div class="modal" id="successModal">
+            <div class="modal-content">
+                <div class="modal-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <h3>Reward Redeemed!</h3>
+                <p id="modalMessage">Your voucher has been sent to your wallet.</p>
+                <button class="btn" id="closeModal">Awesome</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // State Management
+        let userState = {
+            points: 1250,
+            steps: 6420,
+            name: "Jasmine Smith"
+        };
+
+        const rewardsData = [
+            { id: 1, name: "Free Brown Sugar Boba", partner: "Gong Cha", cost: 400, icon: "fa-cup-togo" },
+            { id: 2, name: "$5 Off Artisan Coffee", partner: "Blue Bottle", cost: 500, icon: "fa-mug-hot" },
+            { id: 3, name: "20% Off Healthy Bowl", partner: "Sweetgreen", cost: 800, icon: "fa-bowl-food" },
+            { id: 4, name: "Matcha Latte Treat", partner: "Chacha Matcha", cost: 450, icon: "fa-leaf" },
+            { id: 5, name: "$10 Restaurant Voucher", partner: "Local Bistro", cost: 1200, icon: "fa-utensils" }
+        ];
+
+        const leaderboardData = [
+            { rank: 1, name: "Alex Rivera", steps: 84200, avatar: "AR" },
+            { rank: 2, name: "Jasmine Smith (You)", steps: 72100, avatar: "JS" },
+            { rank: 3, name: "Marcus Chen", steps: 69400, avatar: "MC" },
+            { rank: 4, name: "Sarah Jenkins", steps: 61200, avatar: "SJ" },
+            { rank: 5, name: "David Kim", steps: 58900, avatar: "DK" }
+        ];
+
+        // DOM Elements
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.view');
+        const userPointsEl = document.getElementById('userPoints');
+        const stepCountEl = document.getElementById('stepCount');
+        const walkBtn = document.getElementById('walkBtn');
+        const rewardsListEl = document.getElementById('rewardsList');
+        const leaderboardListEl = document.getElementById('leaderboardList');
+        const successModal = document.getElementById('successModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // Navigation Logic
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(nav => nav.classList.remove('active'));
+                views.forEach(view => view.classList.remove('active'));
+                
+                item.classList.add('active');
+                const targetView = document.getElementById(item.getAttribute('data-target'));
+                targetView.classList.add('active');
+            });
+        });
+
+        // Render Rewards
+        function renderRewards() {
+            rewardsListEl.innerHTML = '';
+            rewardsData.forEach(reward => {
+                const canAfford = userState.points >= reward.cost;
+                const card = document.createElement('div');
+                card.className = 'reward-card';
+                card.innerHTML = `
+                    <div class="reward-icon"><i class="fa-solid ${reward.icon}"></i></div>
+                    <div class="reward-info">
+                        <h4>${reward.name}</h4>
+                        <p>${reward.partner}</p>
+                        <div class="reward-cost">${reward.cost} Points</div>
+                    </div>
+                    <button class="redeem-btn ${canAfford ? 'affordable' : ''}" onclick="redeemReward(${reward.id})">
+                        ${canAfford ? 'Redeem' : 'Locked'}
+                    </button>
+                `;
+                rewardsListEl.appendChild(card);
+            });
+        }
+
+        // Render Leaderboard
+        function renderLeaderboard() {
+            leaderboardListEl.innerHTML = '';
+            leaderboardData.forEach((user, index) => {
+                const isUser = user.name.includes("You");
+                const item = document.createElement('div');
+                item.className = `leaderboard-item ${index < 3 ? 'top-3' : ''}`;
+                if(isUser) item.style.background = 'rgba(255, 107, 139, 0.08)';
+                
+                item.innerHTML = `
+                    <div class="user-rank-group">
+                        <span class="rank">#${user.rank}</span>
+                        <div class="rank-avatar">${user.avatar}</div>
+                        <div>
+                            <h4 style="font-size: 0.9rem;">${user.name}</h4>
+                            <p style="font-size: 0.75rem; opacity: 0.6;">This Week</p>
+                        </div>
+                    </div>
+                    <div class="rank-steps">${user.steps.toLocaleString()} steps</div>
+                `;
+                leaderboardListEl.appendChild(item);
+            });
+        }
+
+        // Simulation Feature
+        walkBtn.addEventListener('click', () => {
+            userState.steps += 1000;
+            const earnedPoints = 100;
+            userState.points += earnedPoints;
+            
+            // Update UI
+            stepCountEl.textContent = userState.steps.toLocaleString();
+            userPointsEl.textContent = userState.points.toLocaleString();
+            
+            // Update leaderboard mock user steps
+            const userLb = leaderboardData.find(u => u.name.includes("You"));
+            if(userLb) userLb.steps += 1000;
+            renderLeaderboard();
+            renderRewards();
+
+            // Button feedback animation
+            walkBtn.style.transform = 'scale(0.95)';
+            setTimeout(() => walkBtn.style.transform = 'scale(1)', 100);
+        });
+
+        // Redeem Logic
+        window.redeemReward = function(id) {
+            const reward = rewardsData.find(r => r.id === id);
+            if(userState.points >= reward.cost) {
+                userState.points -= reward.cost;
+                userPointsEl.textContent = userState.points.toLocaleString();
+                renderRewards();
+                
+                modalMessage.textContent = `You successfully unlocked: ${reward.name} from ${reward.partner}! Check your email for the voucher code.`;
+                successModal.classList.add('active');
+            } else {
+                alert("Not enough points! Keep walking to earn more.");
+            }
+        };
+
+        closeModal.addEventListener('click', () => {
+            successModal.classList.remove('active');
+        });
+
+        // Theme Toggle Logic
+        let isDarkMode = false;
+        themeToggle.addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            document.body.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+            themeToggle.innerHTML = isDarkMode ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+        });
+
+        // Initialize Chart
+        const ctx = document.getElementById('weeklyChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+                datasets: [{
+                    data: [7200, 8500, 6100, 9400, 10200, 6420, 0],
+                    backgroundColor: '#FF6B8B',
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                    y: { display: false }
+                }
+            }
+        });
+
+        // Initial Renders
+        renderRewards();
+        renderLeaderboard();
+    </script>
+</body>
+</html>
+
